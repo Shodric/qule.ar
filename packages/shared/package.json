@@ -16,6 +16,7 @@
     "./zodiac": "./src/zodiac.ts",
     "./wrapped": "./src/wrapped.ts",
     "./nightPrompts": "./src/nightPrompts.ts",
+    "./stagingDates": "./src/stagingDates.ts",
     "./paraYa": "./src/paraYa.ts",
     "./suggestions": "./src/suggestions.ts",
     "./reports": "./src/reports.ts",

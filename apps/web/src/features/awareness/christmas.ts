@@ -1,9 +1,13 @@
+import { festiveShift } from "@mortero/shared/stagingDates";
 import { useEffect, useState } from "react";
 import { api } from "../../api";
 
+/** SOLO PARA LA RAMA `staging`: ahí las fiestas van tres días antes (ver stagingDates.ts). En producción es 0. */
+export const FESTIVE_SHIFT = festiveShift(location.hostname);
+
 /** La fecha de hoy en Argentina, como AAAA-MM-DD (en-CA la da así). */
 export function todayInArgentina() {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(new Date());
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(Date.now() + FESTIVE_SHIFT);
 }
 
 /** Del 20 de diciembre al 6 de enero (Reyes), en hora de Argentina: el gorro en la "q" (el 31 y el 1, una galera) y los colores del grupo. */
@@ -25,7 +29,7 @@ export function isNewYear() {
 }
 
 /** Cuándo vuelve a abrir el grupo: la misma hora que OPENINGS en el API (openEntry.ts). Antes no lo ve nadie. */
-const NEW_YEAR_OPENS = Date.parse("2026-12-31T12:00:00-03:00");
+const NEW_YEAR_OPENS = Date.parse("2026-12-31T12:00:00-03:00") - FESTIVE_SHIFT;
 
 /** El aviso de Año Nuevo en Gente: desde que el grupo abre, el 31 a las 12, hasta que termina el 1. */
 export function isNewYearNotice() {

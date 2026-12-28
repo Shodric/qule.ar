@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
+import { FESTIVE_SHIFT } from "./christmas";
 
 /** Las 12 del 31, en hora de Argentina, estés donde estés: todo el grupo brinda a la vez. */
-export const MIDNIGHT = Date.parse("2027-01-01T00:00:00-03:00");
+export const MIDNIGHT = Date.parse("2027-01-01T00:00:00-03:00") - FESTIVE_SHIFT;
 /** Cuánto antes arranca la cuenta regresiva. */
 export const COUNTDOWN_MS = 10 * 60_000;
 /** Cuánto dura el "¡Feliz 2027!": quien vuelve a la app un ratito después de las 12 también lo ve. */

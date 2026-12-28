@@ -1,10 +1,14 @@
 // Ingreso directo a "Nadie brinda solo" (discusión 471): en las noches fuertes de las fiestas, quien pide entrar a ese
 // grupo entra en el momento. El resto de los días, y para cualquier otro grupo, alguien acepta la solicitud.
+import { festiveShift } from "@mortero/shared/stagingDates";
 import { and, eq, inArray } from "drizzle-orm";
 import { db, schema } from "./db/index.js";
 import { autoHiddenUsers } from "./moderation.js";
 
 const { block, group, groupJoinRequest, groupMember } = schema;
+
+// SOLO PARA LA RAMA `staging`: ahí las fechas van tres días antes (ver stagingDates.ts)
+const SHIFT = URL.canParse(process.env.APP_URL ?? "") ? festiveShift(new URL(process.env.APP_URL!).hostname) : 0;
 
 /**
  * Cuándo hay ingreso directo, en hora de Argentina (que no cambia de hora en verano). Van con el año: en otras fiestas
@@ -17,7 +21,7 @@ const { block, group, groupJoinRequest, groupMember } = schema;
 const OPENINGS = [
   { from: "2026-12-24T00:00:00-03:00", until: "2026-12-26T00:00:00-03:00", restAt: "2026-12-26T17:00:00-03:00" },
   { from: "2026-12-31T12:00:00-03:00", until: "2027-01-02T00:00:00-03:00", restAt: "2027-01-02T02:00:00-03:00" },
-].map((o) => ({ from: Date.parse(o.from), until: Date.parse(o.until), restAt: Date.parse(o.restAt) }));
+].map((o) => ({ from: Date.parse(o.from) - SHIFT, until: Date.parse(o.until) - SHIFT, restAt: Date.parse(o.restAt) - SHIFT }));
 
 /** El grupo de Nochebuena compartida, o null si el servidor no lo tiene. */
 export const nochebuenaGroupId = () => process.env.NOCHEBUENA_GROUP_ID?.trim() || null;

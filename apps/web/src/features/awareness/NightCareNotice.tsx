@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { FESTIVE_SHIFT } from "./christmas";
 
 /**
  * Cuidados para la noche de Año Nuevo, arriba de Gente: de las 22 del 31 a las 8 del 1, en hora de Argentina.
@@ -8,8 +9,8 @@ import { useState } from "react";
  * guardia lo dice el Ministerio de Salud de la provincia de Buenos Aires. Antes de cambiarlo, confirmalo en una fuente
  * oficial.
  */
-const FROM = Date.parse("2026-12-31T22:00:00-03:00");
-const TO = Date.parse("2027-01-01T08:00:00-03:00");
+const FROM = Date.parse("2026-12-31T22:00:00-03:00") - FESTIVE_SHIFT;
+const TO = Date.parse("2027-01-01T08:00:00-03:00") - FESTIVE_SHIFT;
 const KEY = "qule:aviso-cuidados-anio-nuevo-2027";
 const INFO_URL = "https://www.argentina.gob.ar/salud/vih-sida/mas-opciones-para-prevenir-el-vih";
 
