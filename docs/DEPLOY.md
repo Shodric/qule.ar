@@ -166,9 +166,9 @@ docker logs -f mortero-fotos   # tiene que decir "Fotos explícitas: revisando (
 
 - **Qué pesa:** el modelo (`320n.onnx`) son 12 MB y onnxruntime para Linux suma unos 47 MB a la imagen. El modelo se baja al construir la imagen (del paquete de NudeNet en PyPI) y se verifica por hash: ver `apps/api/scripts/nudenet-model.mjs`.
 - **Qué usa:** el proceso entero ronda los 200 MB de RAM (el modelo cargado, unos 55 MB). Cada foto lleva unos 40 ms de CPU en una Mac M1; en un VPS calculá entre 100 y 150 ms. Con el tope de 30 por minuto son unos segundos de CPU por minuto, y `--cpus=0.5` es el techo aunque algo salga mal.
-- **Límite de trabajo:** `EXPLICIT_PER_MINUTE` (por defecto 30) es cuántas fotos revisa por minuto, como mucho, de a una y con un hilo (`EXPLICIT_THREADS=1`). Las fotos nuevas van primero; las que ya estaban se revisan con lo que sobra. La primera pasada tarda: con 20.000 fotos de perfil y 30 por minuto, unas 11 horas.
+- **Límite de trabajo:** `EXPLICIT_PER_MINUTE` (por defecto 30) es cuántas fotos revisa por minuto, como mucho, de a una y con un hilo (`EXPLICIT_THREADS=1`). Las historias van primero y después las fotos nuevas; las que ya estaban se revisan con lo que sobra. La primera pasada tarda: con 20.000 fotos de perfil y 30 por minuto, unas 11 horas.
 - **Cuándo marca:** `EXPLICIT_MIN_SCORE` (por defecto 0.5) es qué tan seguro tiene que estar el modelo. El puntaje queda guardado en `photo.explicit_score`, para poder ajustar el umbral.
-- `EXPLICIT_CHECK` en el API queda sin poner (en producción el API no corre el modelo). En desarrollo corre adentro del API si bajaste el modelo con `npm run model --workspace api`; sin el modelo, no revisa nada.
+- `EXPLICIT_CHECK` en el API queda sin poner (en producción el API no corre el modelo). En desarrollo corre adentro del API si bajaste el modelo con `npm run model --workspace api`; sin el modelo, no revisa nada. **Las historias no se le muestran a nadie más hasta que el modelo las revisa:** si `mortero-fotos` no está corriendo, quedan esperando.
 - Moderación corrige al modelo en el panel, pestaña **Fotos tapadas** (permiso Reportes): ve los pedidos de revisión y las últimas fotos marcadas. Lo que decide moderación, el modelo no lo pisa.
 
 ### App guardada en el dispositivo

@@ -49,7 +49,8 @@ export function securityHeaders(appUrl: string, indexHtml: string | null, groupA
     strictTransportSecurity: https ? "max-age=31536000; includeSubDomains" : false,
     permissionsPolicy: {
       geolocation: ["self"],
-      camera: [],
+      // Las historias se sacan con la cámara del navegador (features/stories/StoryCameraView.tsx).
+      camera: ["self"],
       microphone: groupAudioEnabled ? ["self"] : [],
       payment: [],
       usb: [],
@@ -78,5 +79,24 @@ export function canonicalRedirect(appUrl: string): MiddlewareHandler {
     // 301 para GET; 308 para el resto, así un POST sigue siendo POST
     const status = c.req.method === "GET" || c.req.method === "HEAD" ? 301 : 308;
     return c.redirect(`${canonical.origin}${pathname}${search}`, status);
+  };
+}
+
+/**
+ * Los pedidos que cambian algo (todo lo que no es GET, HEAD u OPTIONS) solo se aceptan desde la propia app.
+ * La cookie de sesión es SameSite=Lax: frena a otros sitios, pero no a un subdominio, que para el navegador es el
+ * mismo sitio. El navegador manda Origin en estos pedidos y una página no lo puede cambiar. Si no viene, se mira
+ * Sec-Fetch-Site; sin ninguno de los dos no es un navegador (un script o un chequeo) y no hay sesión ajena que usar.
+ * Solo en producción (APP_URL con https): en desarrollo se entra por localhost, 127.0.0.1 o la IP de la red.
+ */
+export function sameOriginWrites(appUrl: string): MiddlewareHandler {
+  const canonical = new URL(appUrl);
+  return async (c, next) => {
+    if (canonical.protocol !== "https:" || ["GET", "HEAD", "OPTIONS"].includes(c.req.method)) return next();
+    const origin = c.req.header("origin");
+    const site = c.req.header("sec-fetch-site");
+    const own = origin !== undefined ? origin === canonical.origin : !site || site === "same-origin" || site === "none";
+    if (!own) return c.json({ error: "Este pedido no salió de la app. Recargá y probá de nuevo." }, 403);
+    return next();
   };
 }
